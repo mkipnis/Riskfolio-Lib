@@ -152,8 +152,6 @@ def plot_frontier(
                 b_sim=b_sim,
                 kappa=kappa,
                 kappa_g=kappa_g,
-                p_em=p_em,
-                p_esm=p_esm,
                 solver=solver,
             )
 
@@ -259,8 +257,6 @@ def plot_frontier(
                 b_sim=b_sim,
                 kappa=kappa,
                 kappa_g=kappa_g,
-                p_em=p_em,
-                p_esm=p_esm,
                 solver=solver,
             )
 
@@ -334,6 +330,8 @@ def plot_frontier(
             yanchor="top",
         ),
         margin=dict(l=80, r=100, t=80, b=70),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
     )
 
     fig.update_xaxes(

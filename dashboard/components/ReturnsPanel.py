@@ -6,6 +6,8 @@ import dash_ag_grid as dag
 import pandas as pd
 from dash import Input, Output, html
 
+import reports.portfolio_optimization as portfolio_optimization
+
 
 class ReturnsPanel:
 
@@ -46,40 +48,22 @@ class ReturnsPanel:
             Input("portfolio-returns", "data"),
             prevent_initial_call=True
         )
-        def on_data_ready(hist_prices):
+        def on_data_ready(portfolio_returns_json):
 
-            if not hist_prices:
+            if not portfolio_returns_json:
                 return [], [], {}
 
-            df = pd.DataFrame(hist_prices)
+            portfolio_returns = portfolio_optimization.json_to_returns(portfolio_returns_json)
 
-            df["close"] = pd.to_numeric(df["close"], errors="coerce")
+            grid_df = portfolio_returns.reset_index()
 
-            df["price_date"] = pd.to_datetime(
-                df["price_date"].astype(str),
-                format="%Y%m%d"
-            )
-
-            prices = (
-                df.pivot(
-                    index="price_date",
-                    columns="symbol",
-                    values="close"
-                )
-                .sort_index()
-            )
-
-            Y = prices.pct_change().dropna(how="all")
-
-            grid_df = Y.reset_index()
-
-            returns_json = Y.to_json(
+            returns_json = portfolio_returns.to_json(
                 orient="split",
                 date_format="iso"
             )
 
-            grid_df["price_date"] = (
-                grid_df["price_date"].dt.strftime("%Y-%m-%d")
+            grid_df["index"] = (
+                grid_df["index"].dt.strftime("%Y-%m-%d")
             )
 
             column_defs = []
@@ -94,11 +78,22 @@ class ReturnsPanel:
                     "resizable": True,
                 }
 
-                if col != "price_date":
-                    col_def["type"] = "numericColumn"
-                    col_def["valueFormatter"] = {
-                        "function": "d3.format('.2%')(params.value)"
-                    }
+                if col != "index":
+                    col_def.update({
+                        "type": "numericColumn",
+                        "valueFormatter": {
+                            "function": (
+                                "params.value == null ? '' : "
+                                "d3.format('.2%')(params.value)"
+                            )
+                        },
+                        "cellStyle": {
+                            "function": "heatmapStyle(params)"
+                        },
+                        "filter": "agNumberColumnFilter",
+                    })
+                else:
+                    col_def["headerName"] = "PriceDate"
 
                 column_defs.append(col_def)
 

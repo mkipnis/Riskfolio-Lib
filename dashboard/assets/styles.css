@@ -115,3 +115,49 @@ div[data-radix-popper-content-wrapper] .dash-datepicker-popup .react-calendar__t
     padding: 5px 0 0 5px;
     color: #f09d08;
 }
+
+.text-style {
+    background-color: #0f1118;
+    border: 1px solid #5a5f7a;
+    border-radius: 2px;
+    padding: 4px 8px;
+    height: 32px;
+    color: white;
+    text-align: right;
+    box-sizing: border-box;
+    text-transform: uppercase;
+    flex: 0 0 50%;
+}
+
+
+/* Prevent browser autofill from changing the background */
+.text-style:-webkit-autofill,
+.text-style:-webkit-autofill:hover,
+.text-style:-webkit-autofill:focus,
+.text-style:-webkit-autofill:active {
+    -webkit-text-fill-color: white !important;
+    -webkit-box-shadow: 0 0 0 1000px #0f1118 inset !important;
+    transition: background-color 9999s ease-out;
+}
+
+input.text-style.form-control,
+input.text-style.form-control:focus,
+input.text-style.form-control:active {
+    background: #0f1118 !important;
+    background-color: #0f1118 !important;
+    color: #ffffff !important;
+    border: 1px solid #5a5f7a !important;
+    outline: none !important;
+    box-shadow: none !important;
+    -webkit-text-fill-color: #ffffff !important;
+    --bs-body-bg: #0f1118;
+    --bs-form-control-bg: #0f1118;
+    --bs-form-control-focus-bg: #0f1118;
+    --bs-form-control-color: #ffffff;
+    --bs-form-control-focus-color: #ffffff;
+}
+
+input.text-style.form-control::selection {
+    background: #5a5f7a;
+    color: #ffffff;
+}

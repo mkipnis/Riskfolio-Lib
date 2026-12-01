@@ -1,8 +1,6 @@
-
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
-
 
 def plot_pie(
     w,
@@ -214,6 +212,8 @@ def plot_pie(
         ),
         margin=dict(l=30, r=180, t=60, b=30),
         template="plotly_dark",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
     )
 
     return fig

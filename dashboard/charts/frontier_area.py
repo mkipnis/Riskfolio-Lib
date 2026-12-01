@@ -96,7 +96,7 @@ def plot_frontier_area(
         "Set3": px.colors.qualitative.Set3,
         "Pastel1": px.colors.qualitative.Pastel,
         "Dark2": px.colors.qualitative.Dark2,
-        "Paired": px.colors.qualitative.Paired,
+        "Paired": px.colors.qualitative.Set3,
         "gist_rainbow": px.colors.qualitative.Alphabet,
     }
 
@@ -164,6 +164,8 @@ def plot_frontier_area(
             font=dict(size=10),
         ),
         margin=dict(l=60, r=180, t=60, b=50),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
     )
 
     return fig
