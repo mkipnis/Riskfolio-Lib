@@ -2,7 +2,7 @@
 # Copyright (c) Mike Kipnis - RiskFolio - Dashboard
 
 import dash
-from dash import dcc, html, Input, Output
+from dash import dcc, html, Input, Output, no_update
 import dash_bootstrap_components as dbc
 
 
@@ -10,6 +10,7 @@ class ControlPanel:
 
     def __init__(self, app: dash.Dash):
         self.app = app
+        self._register_callback()
 
     def layout(self):
         return html.Div(
@@ -87,3 +88,22 @@ class ControlPanel:
                 ),
             ]
         )
+
+    def _register_callback(self):
+
+        @self.app.callback(
+            Output("timeseries-range-rfr", "data"),
+            Input("timeseries-start-id", "date"),
+            Input("timeseries-start-id", "date"),
+            Input("risk-free-rate", "value"),
+        )
+        def on_data_ready(timeseries_start, timeseries_end, risk_free_rate):
+
+            if not timeseries_start or not timeseries_end or risk_free_rate is None:
+                return no_update
+
+            return {
+                "start_date": timeseries_start,
+                "end_date": timeseries_end,
+                "risk_free_rate": float(risk_free_rate)
+            }

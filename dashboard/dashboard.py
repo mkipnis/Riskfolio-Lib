@@ -5,6 +5,7 @@ import os
 import dash
 import dash_bootstrap_components as dbc
 import dash_ag_grid as dag
+import pandas as pd
 from dash_bootstrap_templates import load_figure_template
 from dash import html, dcc, Input, Output
 
@@ -159,8 +160,10 @@ app.layout = html.Div(
 
                 ]),
 
+        dcc.Store(id="timeseries-range-rfr"),
         dcc.Store(id="port-weights"),
         dcc.Store(id="portfolio-components"),
+        dcc.Store(id="historical-portfolio-returns"),
         dcc.Store(id="portfolio-returns"),
         dcc.Store(id="optimization-params-id"),
         dcc.Store(id="portfolio-returns-matrix", storage_type="memory"),
@@ -175,7 +178,7 @@ app.layout = html.Div(
 # =============================
 @app.callback(
     Output("portfolio-components", "data"),
-    Output("portfolio-returns", "data"),
+    Output("historical-portfolio-returns", "data"),
     Output("timeseries-start-id", "date"),
     Output("timeseries-end-id", "date"),
     Input("startup", "n_intervals"),
@@ -194,11 +197,11 @@ def setup_dashboard(_):
         with open("data/hist_prices.json", "r") as hist_price_file:
             hist_prices = json.load(hist_price_file)
 
-        portfolio_returns, min_date, max_date = portfolio_optimization.transform_hist_prices_to_returns(hist_prices)
+        historical_portfolio_returns, min_date, max_date = portfolio_optimization.transform_hist_prices_to_returns(hist_prices)
 
         print(str(min_date) + " - " + str(max_date))
 
-        portfolio_return_json = portfolio_optimization.returns_to_json(portfolio_returns)
+        portfolio_return_json = portfolio_optimization.returns_to_json(historical_portfolio_returns)
 
     except Exception as e:
         print(str(e))
@@ -211,26 +214,38 @@ def setup_dashboard(_):
     )
 
 @app.callback(
+    Output("portfolio-returns", "data"),
     Output("port-weights", "data"),
     Output("port-alloc", "figure"),
     Output("frontier-chart", "figure"),
     Output("frontier-area-chart", "figure"),
     Output("risk-measures", "data"),
     Output("risk-measures-bar", "figure"),
-    Input("portfolio-returns", "data"),
-    Input("risk-free-rate", "value"),
+    Input("historical-portfolio-returns", "data"),
+    Input("timeseries-range-rfr", "data"),
     Input("optimization-params-id", "data"),
 )
-def optimize_portfolio(portfolio_returns_json, risk_free_rate, optimization_params):
+def optimize_portfolio(historical_portfolio_returns_json, timeseries_range_rfr, optimization_params):
 
-    if not portfolio_returns_json or not risk_free_rate or not optimization_params:
+    if not historical_portfolio_returns_json or not timeseries_range_rfr or not optimization_params:
         raise dash.exceptions.PreventUpdate
 
-    print(f"Model: {optimization_params}, RF: {risk_free_rate}")
+    print(f"Model: {optimization_params}")
 
-    returns = portfolio_optimization.json_to_returns(portfolio_returns_json)
+    risk_free_rate = timeseries_range_rfr['risk_free_rate']
+
+    returns = portfolio_optimization.json_to_returns(historical_portfolio_returns_json)
 
     daily_rf = (1 + risk_free_rate/100.0) ** (1 / 252) - 1
+
+    start_date = pd.to_datetime(timeseries_range_rfr['start_date'])
+    end_date = pd.to_datetime(timeseries_range_rfr['end_date'])
+
+    returns = returns.loc[
+        (returns.index >= start_date) &
+        (returns.index <= end_date)
+
+    ]
 
     portfolio, weights = portfolio_optimization.get_portfolio_weights( model=optimization_params['model'],
                                                             risk_measure=optimization_params['rm'],
@@ -242,7 +257,7 @@ def optimize_portfolio(portfolio_returns_json, risk_free_rate, optimization_para
                                            risk_measure=optimization_params['rm'],
                                            risk_free_rate=daily_rf
                                            )
-    print(weights.to_dict())
+
 
     portfolio_risk_measures = portfolio_optimization.get_risk_measures(port=portfolio,
                                                                        model=optimization_params['model'],
@@ -250,7 +265,11 @@ def optimize_portfolio(portfolio_returns_json, risk_free_rate, optimization_para
                                                                        risk_free_rate=daily_rf
                                                                        )
 
-    return (weights.to_dict().get('weights',{}),
+    portfolio_returns_json = portfolio_optimization.returns_to_json(returns)
+
+    return (
+            portfolio_returns_json,
+            weights.to_dict().get('weights',{}),
             portfolio_optimization_snapshot['allocation-chart'],
             portfolio_optimization_snapshot['frontier-chart'],
             portfolio_optimization_snapshot['frontier-area-chart'],

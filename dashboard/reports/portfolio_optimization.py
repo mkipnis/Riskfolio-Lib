@@ -1,3 +1,5 @@
+from io import StringIO
+
 import pandas as pd
 import riskfolio as rp
 
@@ -57,7 +59,7 @@ def returns_to_json(Y):
     return Y.to_json(orient="split", date_format="iso")
 
 def json_to_returns(json_data):
-    Y = pd.read_json(json_data, orient="split")
+    Y = pd.read_json(StringIO(json_data), orient="split")
     # Restore datetime index
     Y.index = pd.to_datetime(Y.index)
     # Ensure numeric values
