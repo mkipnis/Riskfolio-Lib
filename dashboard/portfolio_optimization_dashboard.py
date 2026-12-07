@@ -185,6 +185,41 @@ app.layout = html.Div(
             always_open=True,
         ),
 
+        # Support section under accordion
+        html.Div(
+            [
+                html.Div(
+                    [
+                        html.Span(
+                            [
+                                "For support, contact: ",
+                                html.A(
+                                    "mike.kipnis@gmail.com",
+                                    href="mailto:mike.kipnis@gmail.com",
+                                    style={
+                                        "textDecoration": "underline",
+                                        "color": "#cccccc",
+                                    },
+                                ),
+                            ]
+                        ),
+                    ],
+                    style={
+                        "display": "flex",
+                        "justifyContent": "space-between",
+                        "alignItems": "center",
+                    },
+                )
+            ],
+            style={
+                "fontSize": "12px",
+                "color": "#AAAAAA",
+                "margin": "8px",
+                "textAlign": "center",  # center horizontally
+                "width": "100%",  # make full width
+            },
+        ),
+
         dcc.Store(id="timeseries-range-rfr"),
         dcc.Store(id="port-weights"),
         dcc.Store(id="ref-data"),
