@@ -4,9 +4,7 @@ import copy
 
 import dash
 import dash_ag_grid as dag
-from dash import Input, Output, State
-from dash import dcc, html
-from dash import callback_context as ctx
+from dash import Input, Output, html
 
 
 class PortfolioPanel(object):
@@ -22,21 +20,19 @@ class PortfolioPanel(object):
                 {
                     "headerName": "Symbol",
                     "field": "symbol",
+                    "width": 85,
+                    "minWidth": 65,
+                    "maxWidth": 105,
                     "cellStyle": {"textAlign": "left"},
+                    "flex": 0,
                 },
                 {
                     "headerName": "Name",
                     "field": "name",
+                    "flex": 1,
+                    "minWidth": 150,
                     "cellClass": "text-left",
-                    "hide": True
                 },
-                {
-                    "headerName": "Sector",
-                    "field": "sector",
-                    "editable": True,
-                    "cellClass": "text-right"
-                }
-
             ],
             rowData=[],
             dashGridOptions={
@@ -52,7 +48,7 @@ class PortfolioPanel(object):
             },
 
             # ✅ style must be a dict, not a string
-            style={"height": "80vh", "width": "100%"},
+            style={"height": "40vh", "width": "100%"},
 
             className="ag-theme-balham-dark"
 
@@ -75,8 +71,8 @@ class PortfolioPanel(object):
             Input("portfolio-components", "data"),
             prevent_initial_call=True
         )
-        def on_data_ready(market_data):
-            if not market_data:
+        def on_data_ready(portfolio):
+            if not portfolio:
                 return [], []
 
-            return market_data, [market_data[0]]
+            return portfolio, [portfolio[0]]

@@ -4,7 +4,7 @@ import plotly.graph_objects as go
 
 class GraphPanel(html.Div):
 
-    def __init__(self, app: dash.Dash, graph_id:str, title:str, **kwargs):
+    def __init__(self, app: dash.Dash, graph_id:str, title:str=None, **kwargs):
         super().__init__(**kwargs)
         self.app = app
         self.graph_id = graph_id

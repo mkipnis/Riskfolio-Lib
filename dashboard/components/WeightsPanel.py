@@ -1,17 +1,10 @@
 # Copyright (c) Mike Kipnis - RiskFolio - Dashboard
 
-import copy
-
 import dash
 import dash_ag_grid as dag
 from dash import Input, Output, State
 from dash import dcc, html
-from dash import callback_context as ctx
 import dash_bootstrap_components as dbc
-
-from components.GraphPanel import GraphPanel
-from components.OptimizationParamPanel import OptimizationParamPanel
-from reports.portfolio_optimization import RiskMeasures, ObjectiveFunctions, Models
 
 
 class WeightsPanel(object):
@@ -27,7 +20,11 @@ class WeightsPanel(object):
                 {
                     "headerName": "Symbol",
                     "field": "symbol",
+                    "width": 85,
+                    "minWidth": 65,
+                    "maxWidth": 105,
                     "cellStyle": {"textAlign": "left"},
+                    "flex": 0,
                 },
                 {
                     "headerName": "Name",
@@ -66,7 +63,7 @@ class WeightsPanel(object):
             },
 
             # ✅ style must be a dict, not a string
-            style={"height": "80vh", "width": "100%"},
+            style={"height": "40vh", "width": "100%"},
 
             className="ag-theme-balham-dark"
 
@@ -93,11 +90,12 @@ class WeightsPanel(object):
     def _register_callbacks(self):
         @self.app.callback(
             Output(self.weights_grid, "rowData"),
+            Input("ref-data", "data"),
             Input("port-weights", "data"),
             prevent_initial_call=True
         )
-        def on_data_ready(port_weights):
-            if not port_weights:
+        def on_data_ready(ref_data, port_weights):
+            if not ref_data or not port_weights:
                 return []
 
             weights_rows = []
@@ -105,9 +103,8 @@ class WeightsPanel(object):
             for symbol, weight in port_weights.items():
                 weights_rows.append({
                     'symbol': symbol,
+                    'name': ref_data.get(symbol, ''),
                     'weight': weight
                 })
-
-            print(port_weights)
 
             return weights_rows

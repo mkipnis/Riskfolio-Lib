@@ -1,16 +1,11 @@
 # Copyright (c) Mike Kipnis - RiskFolio - Dashboard
 
-import copy
-
 import dash
-import dash_ag_grid as dag
-from dash import Input, Output, State
+from dash import Input, Output
 from dash import dcc, html
-from dash import callback_context as ctx
 import dash_bootstrap_components as dbc
 
-from components.GraphPanel import GraphPanel
-from reports.portfolio_optimization import RiskMeasures, ObjectiveFunctions, Models
+from components.Constants import RiskMeasures, ObjectiveFunctions, Models
 
 
 class OptimizationParamPanel(object):
@@ -21,6 +16,7 @@ class OptimizationParamPanel(object):
         self.risk_measure_id = "risk-measure-dropdown"
         self.objective_id = "objective-dropdown"
         self.model_id = "model-dropdown"
+        self.risk_aversion_factor = "risk-aversion-factor"
 
         self.optimization_params_id = optimization_params_id
 
@@ -112,6 +108,31 @@ class OptimizationParamPanel(object):
                                         className="align-items-center mb-2",
                                         style={"display": "none"},
                                     ),
+
+                                    dbc.Row(
+                                        [
+                                            dbc.Col(
+                                                html.Label(
+                                                    "Risk Aversion Factor:",
+                                                    className="form-row-label"
+                                                ),
+                                            ),
+                                            dbc.Col(
+                                                dbc.Input(
+                                                    id=self.risk_aversion_factor,
+                                                    type="number",
+                                                    value=0,
+                                                    step=0.25,
+                                                    min=0,
+                                                    debounce=True,
+                                                    className="text-style",
+                                                    style={"width": "90px"},
+                                                )
+                                            ),
+                                        ],
+                                        className="align-items-center mb-2",
+                                        id="risk-aversion-factor-container",
+                                    ),
                                 ],
                             ),
                         ],
@@ -127,13 +148,29 @@ class OptimizationParamPanel(object):
 
     def _register_callbacks(self):
         @self.app.callback(
+            Output("risk-aversion-factor-container", "style"),
+            Input(self.objective_id, "value"),
+        )
+        def toggle_risk_aversion(objective):
+
+            if objective == "Utility":
+                return {
+                    "display": "flex",
+                }
+
+            return {
+                "display": "none",
+            }
+
+        @self.app.callback(
             Output(self.optimization_params_id, "data"),
             Input(self.model_id, "value"),
             Input(self.risk_measure_id, "value"),
             Input(self.objective_id, "value"),
+            Input(self.risk_aversion_factor, "value"),
         )
-        def on_data_ready(model, risk_measure, objective):
+        def on_data_ready(model, risk_measure, objective, risk_aversion):
             if not model or not risk_measure or not objective:
                 return {}
 
-            return {'model':model, 'rm':risk_measure, 'obj':objective}
+            return {'model':model, 'rm':risk_measure, 'obj':objective,  "risk_aversion": risk_aversion}

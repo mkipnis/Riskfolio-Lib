@@ -161,7 +161,13 @@ def plot_frontier_area(
             x=1.02,
             y=0.5,
             yanchor="middle",
-            font=dict(size=10),
+            font=dict(
+                size=10,
+                color="#FFFFFF"
+            ),
+            bgcolor="rgba(20, 20, 20, 0.95)",
+            bordercolor="rgba(100, 100, 100, 0.5)",
+            borderwidth=1,
         ),
         margin=dict(l=60, r=180, t=60, b=50),
         paper_bgcolor="rgba(0,0,0,0)",

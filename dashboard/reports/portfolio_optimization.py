@@ -1,5 +1,3 @@
-from io import StringIO
-
 import pandas as pd
 import riskfolio as rp
 
@@ -9,72 +7,8 @@ from charts.frontier_area import plot_frontier_area
 
 import plotly.express as px
 
-# 'MV': Standard Deviation.
-# 'MAD': Mean Absolute Deviation.
-# 'MSV': Semi Standard Deviation.
-# 'FLPM': First Lower Partial Moment (Omega Ratio).
-# 'SLPM': Second Lower Partial Moment (Sortino Ratio).
-# 'CVaR': Conditional Value at Risk.
-# 'EVaR': Entropic Value at Risk.
-# 'WR': Worst Realization (Minimax)
-# 'MDD': Maximum Drawdown of uncompounded cumulative returns (Calmar Ratio).
-# 'ADD': Average Drawdown of uncompounded cumulative returns.
-# 'CDaR': Conditional Drawdown at Risk of uncompounded cumulative returns.
-# 'EDaR': Entropic Drawdown at Risk of uncompounded cumulative returns.
-# 'UCI': Ulcer Index of uncompounded cumulative returns.
 
-RiskMeasures = {
-    'MV': 'Standard Deviation',
-    'MAD': 'Mean Absolute Deviation',
-    'MSV': 'Semi Standard Deviation',
-    'FLPM': 'First Lower Partial Moment (Omega Ratio)',
-    'SLPM': 'Second Lower Partial Moment (Sortino Ratio)',
-    'CVaR': 'Conditional Value at Risk',
-    'EVaR': 'Entropic Value at Risk',
-    'WR': 'Worst Realization (Minimax)',
-    'MDD': 'Maximum Drawdown of uncompounded cumulative returns (Calmar Ratio)',
-    'ADD': 'Average Drawdown of uncompounded cumulative returns',
-    'CDaR': 'Conditional Drawdown at Risk of uncompounded cumulative returns',
-    'EDaR': 'Entropic Drawdown at Risk of uncompounded cumulative returns',
-    'UCI': 'Ulcer Index of uncompounded cumulative returns'
-}
-
-# Objective function, could be MinRisk, MaxRet, Utility or Sharpe
-ObjectiveFunctions = {
-    'Sharpe':'Sharpe',
-    'MinRisk':'MinRisk',
-    'MaxRet': 'MaxRet',
-    'Utility': 'Utility'
-}
-
-# Models - Classic(historical), BL(Black Litterman), FM(Factor Model) or BL_FM(Black litterman with factors)
-Models = {
-    'Classic':' Classic(historical)',
-    'BL': 'BL(Black Litterman)',
-    'FM': 'FM(Factor Model',
-    'BL_FM': 'BL_FM(Black litterman with factors)'
-}
-
-def returns_to_json(Y):
-    return Y.to_json(orient="split", date_format="iso")
-
-def json_to_returns(json_data):
-    Y = pd.read_json(StringIO(json_data), orient="split")
-    # Restore datetime index
-    Y.index = pd.to_datetime(Y.index)
-    # Ensure numeric values
-    return Y.astype(float)
-
-def transform_hist_prices_to_returns(hist_prices):
-    df = pd.DataFrame(hist_prices)
-    df["close"] = pd.to_numeric(df["close"], errors="coerce")
-    df["price_date"] = pd.to_datetime(df["price_date"].astype(str), format="%Y%m%d")
-    prices = (df.pivot(index="price_date", columns="symbol", values="close").sort_index())
-    min_date = prices.index.min()
-    max_date = prices.index.max()
-    return prices.pct_change().dropna(how="all"), min_date, max_date
-
-def get_portfolio_weights(model, risk_measure, obj, returns, risk_free_rate = 0):
+def get_portfolio_weights(model, risk_measure, obj, returns, risk_free_rate = 0, risk_aversion_factor=0):
     # Building the portfolio object
     port = rp.Portfolio(returns=returns)
     # Select method and estimate input parameters:
@@ -92,7 +26,7 @@ def get_portfolio_weights(model, risk_measure, obj, returns, risk_free_rate = 0)
     hist = True  # Use historical scenarios for risk measures that depend on scenarios
     #rf = 0  # Risk free rate
     l = 0  # Risk aversion factor, only useful when obj is 'Utility'
-    return port, port.optimization(model=model, rm=risk_measure, obj=obj, rf=risk_free_rate, l=l, hist=hist)
+    return port, port.optimization(model=model, rm=risk_measure, obj=obj, rf=risk_free_rate, l=risk_aversion_factor, hist=hist)
 
 def create_portfolio_optimization_snapshot(port, weights, model, risk_measure, risk_free_rate):
 
@@ -123,7 +57,7 @@ def create_portfolio_optimization_snapshot(port, weights, model, risk_measure, r
 
     frontier_area = plot_frontier_area(
                     w_frontier=frontier,
-                    cmap="Set3", height=500, width=700
+                    cmap="Set3"
     )
 
     return {
@@ -183,8 +117,6 @@ def get_risk_measures(port, model, obj, risk_free_rate):
     )
 
     risk_measures_chart.update_layout(
-        width=1400,
-        height=600,
         xaxis_title="Asset",
         yaxis_title="Weight",
         legend_title="Portfolio",
@@ -192,6 +124,7 @@ def get_risk_measures(port, model, obj, risk_free_rate):
         template="plotly_dark",
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
+        autosize=True
     )
 
     return {

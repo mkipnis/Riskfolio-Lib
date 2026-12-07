@@ -6,7 +6,7 @@ from dash import dcc, html, Input, Output, no_update
 import dash_bootstrap_components as dbc
 
 
-class ControlPanel:
+class TimeframeRiskFreeRatePanel:
 
     def __init__(self, app: dash.Dash):
         self.app = app
@@ -73,6 +73,7 @@ class ControlPanel:
                                             value=5.75,
                                             step=0.25,
                                             min=0,
+                                            debounce=True,
                                             className="text-style",
                                             style={"width": "90px"},
                                         ),
@@ -94,7 +95,7 @@ class ControlPanel:
         @self.app.callback(
             Output("timeseries-range-rfr", "data"),
             Input("timeseries-start-id", "date"),
-            Input("timeseries-start-id", "date"),
+            Input("timeseries-end-id", "date"),
             Input("risk-free-rate", "value"),
         )
         def on_data_ready(timeseries_start, timeseries_end, risk_free_rate):

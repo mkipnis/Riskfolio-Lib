@@ -30,7 +30,7 @@ class RiskMeasuresPanel:
                 "sortable": True,
                 "filter": True,
             },
-            style={"height": "80vh", "width": "100%"},
+            style={"height": "40vh", "width": "100%"},
             className="ag-theme-balham-dark"
         )
 

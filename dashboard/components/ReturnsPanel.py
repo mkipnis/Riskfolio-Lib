@@ -7,6 +7,7 @@ import pandas as pd
 from dash import Input, Output, html
 
 import reports.portfolio_optimization as portfolio_optimization
+import utils.transform_utils as transform_utils
 
 
 class ReturnsPanel:
@@ -30,7 +31,7 @@ class ReturnsPanel:
                 "sortable": True,
                 "filter": True,
             },
-            style={"height": "80vh", "width": "100%"},
+            style={"height": "40vh", "width": "100%"},
             className="ag-theme-balham-dark"
         )
 
@@ -53,7 +54,7 @@ class ReturnsPanel:
             if not portfolio_returns_json:
                 return [], [], {}
 
-            portfolio_returns = portfolio_optimization.json_to_returns(portfolio_returns_json)
+            portfolio_returns = transform_utils.json_to_returns(portfolio_returns_json)
 
             grid_df = portfolio_returns.reset_index()
 
