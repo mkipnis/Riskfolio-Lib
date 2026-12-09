@@ -185,38 +185,47 @@ app.layout = html.Div(
             always_open=True,
         ),
 
-        # Support section under accordion
+        # Support footer under accordion
         html.Div(
             [
                 html.Div(
                     [
                         html.Span(
                             [
-                                "For support, contact: ",
+                                "Support: ",
                                 html.A(
                                     "mike.kipnis@gmail.com",
                                     href="mailto:mike.kipnis@gmail.com",
-                                    style={
-                                        "textDecoration": "underline",
-                                        "color": "#cccccc",
-                                    },
+                                    style={"color": "#CCCCCC"},
                                 ),
                             ]
+                        ),
+                        html.A(
+                            "https://riskfolio.alpharesearch.online",
+                            href="https://riskfolio.alpharesearch.online",
+                            target="_blank",
+                            style={"color": "#CCCCCC"},
                         ),
                     ],
                     style={
                         "display": "flex",
                         "justifyContent": "space-between",
                         "alignItems": "center",
+                        "flexWrap": "wrap",
+                        "gap": "8px",
+                        "maxWidth": "1200px",
+                        "margin": "0 auto",
                     },
                 )
             ],
             style={
                 "fontSize": "12px",
                 "color": "#AAAAAA",
-                "margin": "8px",
-                "textAlign": "center",  # center horizontally
-                "width": "100%",  # make full width
+                "padding": "12px 20px",
+                "marginTop": "12px",
+                "borderTop": "1px solid #333333",
+                "width": "100%",
+                "boxSizing": "border-box",
             },
         ),
 
