@@ -17,13 +17,23 @@ The goal of this project is to provide a practical, interactive demonstration of
 ```
 python3 -m venv .venv
 source .venv/bin/activate
-
-python -m pip install --upgrade pip
-python -m pip install pip-tools
-
 pip install -r requirements.txt
 ```
-## Run the portfolio optimization dashboard
-```
+
+## Run the Portfolio Optimization Dashboard
+
+Start the Dash application:
+
+```bash
 python portfolio_optimization_dashboard.py
 ```
+
+Once the application starts, open your web browser and navigate to:
+
+[http://127.0.0.1:8050/](http://127.0.0.1:8050/)
+
+The portfolio optimization dashboard will be available in your browser.
+
+### Contact
+
+Email: [mike.kipnis@gmail.com](mailto:mike.kipnis@gmail.com)
