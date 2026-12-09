@@ -1,0 +1,252 @@
+
+/* =====================================================
+   Dash 4 Dropdown – Dark Theme
+   ===================================================== */
+
+:root {
+    --dropdown-bg: #0f1118;
+    --dropdown-menu-bg: #0e2537;
+    --dropdown-border: #2a2f42;
+    --dropdown-hover: #123149;
+    --dropdown-selected: #1a3b55;
+    --dropdown-text: #ffffff;
+    --dropdown-muted: #888888;
+}
+
+/* Full-width wrapper */
+.dash-dropdown-wrapper {
+    width: 100% !important;
+}
+
+/* =====================================================
+   Closed Dropdown
+   ===================================================== */
+
+button.dash-dropdown.dark-dropdown,
+button.dash-dropdown.dark-dropdown:hover,
+button.dash-dropdown.dark-dropdown:focus,
+button.dash-dropdown.dark-dropdown:focus-visible,
+button.dash-dropdown.dark-dropdown:active {
+    width: 100% !important;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+    padding: 4px 8px;
+
+    background: var(--dropdown-bg) !important;
+    border: 1px solid var(--dropdown-border) !important;
+    border-radius: 2px;
+
+    color: var(--dropdown-text) !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* Selected value */
+button.dash-dropdown.dark-dropdown .dash-dropdown-value {
+    flex-grow: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--dropdown-text) !important;
+    font-size: 14px;
+}
+
+button.dash-dropdown.dark-dropdown .dash-dropdown-value-item span {
+    color: var(--dropdown-text) !important;
+}
+
+/* Clear button */
+button.dash-dropdown.dark-dropdown .dash-dropdown-clear {
+    margin-left: 4px;
+    color: var(--dropdown-muted) !important;
+    order: 2;
+}
+
+button.dash-dropdown.dark-dropdown .dash-dropdown-clear:hover {
+    color: var(--dropdown-text) !important;
+}
+
+/* Dropdown arrow */
+button.dash-dropdown.dark-dropdown .dash-dropdown-trigger-icon {
+    margin-left: auto;
+    color: #ccc !important;
+    order: 3;
+}
+
+/* =====================================================
+   Popup / Radix Menu
+   ===================================================== */
+
+div[data-radix-popper-content-wrapper] {
+    background: transparent !important;
+}
+
+div.dash-dropdown-content {
+    width: var(--radix-popover-trigger-width) !important;
+    min-width: var(--radix-popover-trigger-width) !important;
+    max-width: var(--radix-popover-trigger-width) !important;
+
+    position: relative;
+    left: 0 !important;
+    transform: translate(
+        0,
+        var(--radix-popover-content-transform-offset-y, 0px)
+    ) !important;
+
+    background: var(--dropdown-menu-bg) !important;
+    border: 1px solid var(--dropdown-border) !important;
+    border-radius: 2px !important;
+    padding: 0 !important;
+    z-index: 10000 !important;
+    box-shadow: none !important;
+}
+
+/* =====================================================
+   Search Input and Container
+   ===================================================== */
+
+/* Search input */
+div.dash-dropdown-content input,
+div.dash-dropdown-content input:hover,
+div.dash-dropdown-content input:focus,
+div.dash-dropdown-content input:focus-visible,
+div.dash-dropdown-content input:active,
+div.dash-dropdown-content input:focus-within {
+    background: var(--dropdown-menu-bg) !important;
+    background-color: var(--dropdown-menu-bg) !important;
+
+    color: var(--dropdown-text) !important;
+    -webkit-text-fill-color: var(--dropdown-text) !important;
+    caret-color: var(--dropdown-text) !important;
+
+    border: 1px solid var(--dropdown-border) !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+}
+
+/* Search input placeholder */
+div.dash-dropdown-content input::placeholder {
+    color: var(--dropdown-muted) !important;
+    opacity: 1 !important;
+}
+
+/* Search input selection */
+div.dash-dropdown-content input::selection {
+    background: var(--dropdown-selected) !important;
+    color: var(--dropdown-text) !important;
+}
+
+/* Search field wrappers */
+div.dash-dropdown-content div:has(> input),
+div.dash-dropdown-content div:has(input),
+div.dash-dropdown-content div:focus-within {
+    background: var(--dropdown-menu-bg) !important;
+    border-color: var(--dropdown-border) !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* Remove pseudo-element focus decorations */
+div.dash-dropdown-content input::before,
+div.dash-dropdown-content input::after {
+    box-shadow: none !important;
+}
+
+/* =====================================================
+   Options
+   ===================================================== */
+
+div.dash-options-list.dash-dropdown-options {
+    width: 100% !important;
+    background: var(--dropdown-menu-bg) !important;
+}
+
+label.dash-options-list-option.dash-dropdown-option {
+    display: flex;
+    align-items: center;
+    padding: 6px 10px;
+    background: var(--dropdown-menu-bg) !important;
+    color: var(--dropdown-text) !important;
+    cursor: pointer;
+}
+
+label.dash-options-list-option.dash-dropdown-option:hover {
+    background: var(--dropdown-hover) !important;
+}
+
+label.dash-options-list-option.dash-dropdown-option.selected {
+    background: var(--dropdown-selected) !important;
+    font-weight: 500;
+}
+
+label.dash-options-list-option input.dash-options-list-option-checkbox {
+    accent-color: #f09d08;
+}
+
+/* =====================================================
+   Legacy Role-Based Support
+   ===================================================== */
+
+div[role="listbox"].dash-dropdown-menu {
+    max-height: 240px;
+    overflow-y: auto;
+    background: var(--dropdown-menu-bg) !important;
+    color: var(--dropdown-text) !important;
+}
+
+div[role="option"].dash-dropdown-item {
+    background: var(--dropdown-menu-bg) !important;
+    color: var(--dropdown-text) !important;
+}
+
+div[role="option"].dash-dropdown-item[data-highlighted] {
+    background: var(--dropdown-hover) !important;
+}
+
+div[role="option"].dash-dropdown-item[aria-selected="true"] {
+    background: var(--dropdown-selected) !important;
+    font-weight: 500;
+}
+
+div[role="option"].dash-dropdown-item[aria-disabled="true"] {
+    color: #777 !important;
+    cursor: not-allowed;
+}
+
+/* =====================================================
+   Dark Scrollbar – Dropdown
+   ===================================================== */
+
+div.dash-dropdown-content *,
+div.dash-options-list.dash-dropdown-options {
+    scrollbar-width: thin;
+    scrollbar-color: #5a5f7a #0e2537;
+}
+
+/* Chrome, Edge, Safari */
+div.dash-dropdown-content *::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+div.dash-dropdown-content *::-webkit-scrollbar-track {
+    background: #0e2537 !important;
+    border-radius: 2px;
+}
+
+div.dash-dropdown-content *::-webkit-scrollbar-thumb {
+    background: #3b4358 !important;
+    border: 1px solid #0e2537 !important;
+    border-radius: 2px;
+}
+
+div.dash-dropdown-content *::-webkit-scrollbar-thumb:hover {
+    background: #5a5f7a !important;
+}
+
+div.dash-dropdown-content *::-webkit-scrollbar-corner {
+    background: #0e2537 !important;
+}
